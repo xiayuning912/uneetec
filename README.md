@@ -2,7 +2,7 @@
 
 这是一个可直接打开使用的静态宣传站页面，核心文件为：
 
-- `/home/runner/work/uneetec/uneetec/index.html`
+- `./index.html`
 
 ## 本地预览
 

@@ -1,6 +1,6 @@
 # uneetec
 
-静态宣传站入口：`/home/runner/work/uneetec/uneetec/index.html`
+静态宣传站入口：`index.html`
 
 ## 本地查看
 直接用浏览器打开 `index.html` 即可。

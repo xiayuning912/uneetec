@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>uneetec - 户外品牌宣传网站</title>
+    <style>
+      :root {
+        --sand: #d4c4a8;
+        --moss: #8a9a5b;
+        --deep: #3a3a3a;
+        --bg: #f5f3ee;
+        --card: #ffffff;
+        --radius: 14px;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: "Montserrat", "Lato", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+        color: var(--deep);
+        background: var(--bg);
+      }
+      a { color: inherit; text-decoration: none; }
+      .container { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+      .section { padding: 52px 0; }
+      .title { margin: 0 0 16px; font-size: clamp(24px, 2.5vw, 34px); }
+      .card {
+        background: var(--card);
+        border-radius: var(--radius);
+        box-shadow: 0 8px 28px rgba(58, 58, 58, 0.08);
+      }
+      .btn {
+        display: inline-block;
+        padding: 10px 16px;
+        border-radius: 999px;
+        font-size: 14px;
+        transition: transform .25s ease, opacity .25s ease;
+      }
+      .btn:hover { transform: translateY(-2px); opacity: .92; }
+      .btn-main { background: var(--moss); color: #fff; }
+      .btn-ghost { border: 1px solid rgba(255,255,255,.75); color: #fff; }
+
+      /* Navbar */
+      #navbar {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        z-index: 30;
+        transition: background .3s ease, box-shadow .3s ease;
+      }
+      #navbar.scrolled {
+        background: rgba(58, 58, 58, .92);
+        backdrop-filter: blur(8px);
+        box-shadow: 0 8px 20px rgba(0,0,0,.2);
+      }
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 62px;
+      }
+      .logo { color: #fff; font-weight: 700; letter-spacing: .5px; }
+      .nav-list {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        color: #fff;
+        font-size: 14px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .nav-list a:hover { color: var(--sand); }
+      .dropdown { position: relative; }
+      .dropdown-menu {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        display: none;
+        width: 150px;
+        background: #fff;
+        border-radius: 10px;
+        padding: 6px 0;
+        box-shadow: 0 10px 22px rgba(0,0,0,.15);
+      }
+      .dropdown:hover .dropdown-menu { display: block; }
+      .dropdown-menu a {
+        display: block;
+        color: var(--deep);
+        padding: 8px 12px;
+      }
+      .dropdown-menu a:hover { background: #f2f0ea; }
+      .icon-pill {
+        border: 1px solid rgba(255,255,255,.5);
+        border-radius: 999px;
+        padding: 4px 8px;
+      }
+      #menuBtn {
+        display: none;
+        border: 1px solid rgba(255,255,255,.5);
+        border-radius: 8px;
+        background: transparent;
+        color: #fff;
+        padding: 4px 9px;
+      }
+      #mobileMenu {
+        display: none;
+        background: rgba(58, 58, 58, .95);
+        border-top: 1px solid rgba(255,255,255,.14);
+      }
+      #mobileMenu a {
+        display: block;
+        color: #fff;
+        padding: 10px 16px;
+        border-bottom: 1px solid rgba(255,255,255,.08);
+      }
+      #mobileMenu.show { display: block; }
+
+      /* Hero */
+      .hero {
+        position: relative;
+        height: 88vh;
+        min-height: 520px;
+        color: #fff;
+        overflow: hidden;
+      }
+      .hero video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .hero-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to bottom, rgba(0,0,0,.35), rgba(0,0,0,.68));
+      }
+      .hero-content {
+        position: relative;
+        z-index: 1;
+        height: 100%;
+        display: grid;
+        place-items: center;
+        text-align: center;
+      }
+      .hero-content h1 { margin: 0 0 10px; font-size: clamp(30px, 5vw, 58px); }
+      .hero-content p { margin: 0 0 22px; font-size: clamp(16px, 2.2vw, 24px); }
+
+      /* Layout blocks */
+      .grid-3 { display: grid; gap: 16px; grid-template-columns: repeat(3, 1fr); }
+      .core-card { padding: 18px; }
+      .core-card .emoji { font-size: 24px; }
+      .core-summary { margin: 16px 0 0; line-height: 1.75; color: #5e5e5e; }
+
+      .scene-wrap {
+        background-image: linear-gradient(rgba(58,58,58,.38), rgba(58,58,58,.38)), url('https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=1800&q=80');
+        background-position: center;
+        background-size: cover;
+        background-attachment: fixed;
+      }
+      .scene-card { position: relative; overflow: hidden; min-height: 220px; }
+      .scene-card img {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        transition: transform .35s ease;
+      }
+      .scene-card:hover img { transform: scale(1.06); }
+      .scene-mask {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(0,0,0,.68), rgba(0,0,0,.18));
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 16px;
+      }
+
+      .product-grid { display: grid; gap: 16px; grid-template-columns: repeat(3, 1fr); }
+      .product-card { padding: 14px; }
+      .product-image {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+        border-radius: 10px;
+        transition: transform .35s ease;
+      }
+      .product-card:hover .product-image { transform: scale(1.06); }
+      .product-name { margin: 10px 0 4px; font-size: 18px; }
+      .product-desc { margin: 0; color: #666; font-size: 14px; }
+      .product-spec { margin: 8px 0 0; color: #737373; font-size: 13px; }
+
+      .video-grid { display: grid; gap: 18px; grid-template-columns: 1fr 1fr; align-items: center; }
+      iframe { width: 100%; min-height: 300px; border: 0; border-radius: var(--radius); }
+
+      .gallery-grid { display: grid; gap: 14px; grid-template-columns: repeat(3, 1fr); }
+      .gallery-item { cursor: pointer; }
+      .gallery-item img {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        border-radius: 10px;
+        transition: transform .35s ease;
+      }
+      .gallery-item:hover img { transform: scale(1.04); }
+      .gallery-item figcaption { margin-top: 8px; color: #666; font-size: 14px; }
+
+      .ugc-grid { display: grid; gap: 12px; grid-template-columns: repeat(4, 1fr); }
+      .ugc-grid img { width: 100%; height: 140px; object-fit: cover; border-radius: 10px; }
+
+      footer {
+        background: var(--deep);
+        color: #fff;
+        padding: 30px 0;
+      }
+      .footer-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .footer-links { display: flex; gap: 14px; font-size: 13px; color: #ddd; }
+
+      #lightbox {
+        border: 0;
+        padding: 0;
+        max-width: 90vw;
+        max-height: 86vh;
+        background: transparent;
+      }
+      #lightbox::backdrop { background: rgba(0,0,0,.8); }
+      #lightbox img { max-width: 90vw; max-height: 80vh; border-radius: 12px; }
+      #closeLightbox {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        border: 0;
+        border-radius: 8px;
+        padding: 6px 10px;
+        background: rgba(0,0,0,.65);
+        color: #fff;
+      }
+
+      @media (max-width: 980px) {
+        .grid-3, .product-grid, .gallery-grid, .ugc-grid { grid-template-columns: repeat(2, 1fr); }
+        .video-grid { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 768px) {
+        .section { padding: 40px 0; }
+        .hero { min-height: 470px; }
+        .nav-list { display: none; }
+        #menuBtn { display: inline-block; }
+        .grid-3, .product-grid, .gallery-grid, .ugc-grid { grid-template-columns: 1fr; }
+        .scene-wrap { background-attachment: scroll; }
+      }
+    </style>
+  </head>
+  <body>
+    <header id="navbar">
+      <div class="container nav-inner">
+        <a href="#" class="logo">uneetec</a>
+        <button id="menuBtn" aria-label="切换导航菜单">☰</button>
+        <ul class="nav-list">
+          <li><a href="#home">首页</a></li>
+          <li class="dropdown">
+            <a href="#products">产品中心</a>
+            <div class="dropdown-menu">
+              <a href="#scene-family">家庭露营</a>
+              <a href="#scene-expedition">徒步远征</a>
+              <a href="#scene-light">轻量化徒步</a>
+            </div>
+          </li>
+          <li><a href="#story">品牌故事</a></li>
+          <li><a href="#community">探索社区</a></li>
+          <li><a href="#footer">支持与服务</a></li>
+          <li title="购物车占位">🛒</li>
+          <li><span class="icon-pill">中 / EN</span></li>
+        </ul>
+      </div>
+      <nav id="mobileMenu">
+        <a href="#home">首页</a>
+        <a href="#products">产品中心</a>
+        <a href="#story">品牌故事</a>
+        <a href="#community">探索社区</a>
+        <a href="#footer">支持与服务</a>
+      </nav>
+    </header>
+
+    <main>
+      <section id="home" class="hero">
+        <!-- TODO: 替换为品牌正式首屏视频（15-30秒） -->
+        <video autoplay muted loop playsinline poster="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80">
+          <source src="https://player.vimeo.com/external/434045526.sd.mp4?s=8be7f916ca95f7ca4ddf31e4f6d6d761073f5a75&profile_id=164" type="video/mp4" />
+        </video>
+        <div class="hero-overlay"></div>
+        <div class="hero-content container">
+          <div>
+            <h1>uneetec – 与自然同行</h1>
+            <p>轻量化户外装备，让探索更自由</p>
+            <a href="#products" class="btn btn-main">探索产品</a>
+            <a href="#video" class="btn btn-ghost">观看故事</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="story" class="section">
+        <div class="container">
+          <div class="grid-3">
+            <article class="card core-card"><div class="emoji">🎒</div><h3>轻量化</h3><p>背负更少，走得更远</p></article>
+            <article class="card core-card"><div class="emoji">🌿</div><h3>可持续</h3><p>环保材料，守护自然</p></article>
+            <article class="card core-card"><div class="emoji">✨</div><h3>设计美学</h3><p>功能与美学的平衡</p></article>
+          </div>
+          <p class="core-summary">
+            uneetec 专注现代户外生活方式，围绕露营、远足与轻量化探索场景，打造可靠、耐用且兼具审美表达的装备系统。我们相信高效负重与舒适体验并不冲突，让每一次出发都更自由、更安心，也更贴近自然。
+          </p>
+        </div>
+      </section>
+
+      <section class="scene-wrap section">
+        <div class="container grid-3">
+          <article id="scene-family" class="card scene-card">
+            <!-- TODO: 替换为家庭露营场景图 -->
+            <img src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=900&q=80" alt="家庭露营" />
+            <div class="scene-mask"><h3>家庭露营</h3><a href="#" class="btn" style="background:var(--sand);color:var(--deep);">查看装备</a></div>
+          </article>
+          <article id="scene-expedition" class="card scene-card">
+            <!-- TODO: 替换为徒步远征场景图 -->
+            <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80" alt="徒步远征" />
+            <div class="scene-mask"><h3>徒步远征</h3><a href="#" class="btn" style="background:var(--sand);color:var(--deep);">查看装备</a></div>
+          </article>
+          <article id="scene-light" class="card scene-card">
+            <!-- TODO: 替换为轻量化徒步场景图 -->
+            <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=900&q=80" alt="轻量化徒步" />
+            <div class="scene-mask"><h3>轻量化徒步</h3><a href="#" class="btn" style="background:var(--sand);color:var(--deep);">查看装备</a></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="products" class="section">
+        <div class="container">
+          <h2 class="title">产品展示</h2>
+          <div class="product-grid">
+            <article class="card product-card">
+              <!-- TODO: 替换为600x600产品图 -->
+              <img class="product-image" src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&h=600&q=80" alt="山风 18L 轻量背包" />
+              <h3 class="product-name">山风 18L 轻量背包</h3><p class="product-desc">超轻抗撕裂尼龙，仅重340g</p><div class="product-spec">⚖️340g｜🎯18L｜🧵高密防泼水尼龙</div><a href="#" class="btn" style="padding-left:0;color:var(--moss)">了解更多 →</a>
+            </article>
+            <article class="card product-card">
+              <img class="product-image" src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&h=600&q=80" alt="云栖 2P 帐篷" />
+              <h3 class="product-name">云栖 2P 帐篷</h3><p class="product-desc">双层防雨结构，快速搭建</p><div class="product-spec">⚖️1.8kg｜🏕️2人｜🧵20D硅涂尼龙</div><a href="#" class="btn" style="padding-left:0;color:var(--moss)">了解更多 →</a>
+            </article>
+            <article class="card product-card">
+              <img class="product-image" src="https://images.unsplash.com/photo-1618354691551-44de113f0164?auto=format&fit=crop&w=600&h=600&q=80" alt="松影 折叠露营椅" />
+              <h3 class="product-name">松影 折叠露营椅</h3><p class="product-desc">稳固铝合金框架，久坐舒适</p><div class="product-spec">⚖️1.1kg｜🧭承重120kg｜🧵600D牛津布</div><a href="#" class="btn" style="padding-left:0;color:var(--moss)">了解更多 →</a>
+            </article>
+            <article class="card product-card">
+              <img class="product-image" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=600&h=600&q=80" alt="越岭 防风冲锋衣" />
+              <h3 class="product-name">越岭 防风冲锋衣</h3><p class="product-desc">全天候防泼水，透湿舒适</p><div class="product-spec">⚖️420g｜🧥3层结构｜🧵再生聚酯纤维</div><a href="#" class="btn" style="padding-left:0;color:var(--moss)">了解更多 →</a>
+            </article>
+            <article class="card product-card">
+              <img class="product-image" src="https://images.unsplash.com/photo-1460353581641-37baddab0fa2?auto=format&fit=crop&w=600&h=600&q=80" alt="流光 充气睡垫" />
+              <h3 class="product-name">流光 充气睡垫</h3><p class="product-desc">R值4.0，四季保暖轻便</p><div class="product-spec">⚖️560g｜📏183×58cm｜🧵TPU复合面料</div><a href="#" class="btn" style="padding-left:0;color:var(--moss)">了解更多 →</a>
+            </article>
+            <article class="card product-card">
+              <img class="product-image" src="https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=600&h=600&q=80" alt="营火 便携炊具套装" />
+              <h3 class="product-name">营火 便携炊具套装</h3><p class="product-desc">一体收纳，户外开火更省心</p><div class="product-spec">⚖️780g｜🍲2-3人｜🧵硬质氧化铝</div><a href="#" class="btn" style="padding-left:0;color:var(--moss)">了解更多 →</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="video" class="section" style="padding-top:12px;">
+        <div class="container video-grid">
+          <div>
+            <h2 class="title" style="margin-top:0;">跟随 uneetec 走进山野 – 露营实录</h2>
+            <p style="line-height:1.75;color:#666;">从清晨整理背包到夜晚围炉而坐，记录每一步与自然连接的瞬间，呈现 uneetec 装备在真实户外中的表现。</p>
+            <p style="font-size:13px;color:#777;">演示视频链接（请替换）：https://www.youtube.com/embed/dQw4w9WgXcQ</p>
+          </div>
+          <div>
+            <!-- TODO: 替换为品牌官方露营视频 -->
+            <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="露营视频占位" allowfullscreen></iframe>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" style="padding-top:8px;">
+        <div class="container">
+          <h2 class="title">宣传图画廊</h2>
+          <div class="gallery-grid">
+            <figure class="gallery-item" data-caption="清晨的第一缕阳光"><img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&h=600&q=80" alt="清晨阳光" /><figcaption>清晨的第一缕阳光</figcaption></figure>
+            <figure class="gallery-item" data-caption="篝火边的故事"><img src="https://images.unsplash.com/photo-1499696010180-025ef6e1a8f9?auto=format&fit=crop&w=800&h=600&q=80" alt="篝火故事" /><figcaption>篝火边的故事</figcaption></figure>
+            <figure class="gallery-item" data-caption="向山而行"><img src="https://images.unsplash.com/photo-1464823063530-08f10ed1a2dd?auto=format&fit=crop&w=800&h=600&q=80" alt="向山而行" /><figcaption>向山而行</figcaption></figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="community" class="section" style="padding-top:8px;">
+        <div class="container">
+          <h2 class="title">用户社区 / UGC</h2>
+          <div class="ugc-grid">
+            <img src="https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=500&q=80" alt="UGC1" />
+            <img src="https://images.unsplash.com/photo-1491553895911-0055eca6402d?auto=format&fit=crop&w=500&q=80" alt="UGC2" />
+            <img src="https://images.unsplash.com/photo-1517825738774-7de9363ef735?auto=format&fit=crop&w=500&q=80" alt="UGC3" />
+            <img src="https://images.unsplash.com/photo-1476611338391-6f395a0ebc7b?auto=format&fit=crop&w=500&q=80" alt="UGC4" />
+          </div>
+          <blockquote style="border-left:4px solid var(--moss);margin:14px 0 0;padding-left:10px;color:#555;">“uneetec 陪我走过了太平洋山脊小道 – @alex_hiker”</blockquote>
+          <a href="#" class="btn btn-main" style="margin-top:10px;">分享你的故事</a>
+        </div>
+      </section>
+    </main>
+
+    <footer id="footer">
+      <div class="container footer-inner">
+        <div><strong>uneetec</strong><div style="font-size:12px;color:#d8d8d8">© 2026 uneetec. All rights reserved.</div></div>
+        <div title="社交媒体占位">📷 ▶️ ✉️</div>
+        <div class="footer-links"><a href="#">关于我们</a><a href="#">联系我们</a><a href="#">退换货政策</a></div>
+      </div>
+    </footer>
+
+    <dialog id="lightbox">
+      <img id="lightboxImage" alt="宣传图预览" />
+      <button id="closeLightbox">关闭</button>
+    </dialog>
+
+    <script>
+      const navbar = document.getElementById("navbar");
+      const menuBtn = document.getElementById("menuBtn");
+      const mobileMenu = document.getElementById("mobileMenu");
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImage = document.getElementById("lightboxImage");
+      const closeLightbox = document.getElementById("closeLightbox");
+
+      function placeholderSVG(label) {
+        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'>
+            <rect width='100%' height='100%' fill='#ddd3c2'/>
+            <text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='#3a3a3a' font-size='28' font-family='sans-serif'>${label}</text>
+          </svg>
+        `);
+      }
+
+      document.querySelectorAll("img").forEach((img) => {
+        img.addEventListener("error", () => {
+          img.src = placeholderSVG(img.alt || "media placeholder");
+        }, { once: true });
+      });
+
+      const heroVideo = document.querySelector(".hero video");
+      heroVideo.addEventListener("error", () => {
+        heroVideo.style.display = "none";
+      }, { once: true });
+
+      function handleScroll() {
+        navbar.classList.toggle("scrolled", window.scrollY > 24);
+      }
+      window.addEventListener("scroll", handleScroll);
+      handleScroll();
+
+      menuBtn.addEventListener("click", () => {
+        mobileMenu.classList.toggle("show");
+      });
+
+      document.querySelectorAll(".gallery-item").forEach((item) => {
+        item.addEventListener("click", () => {
+          const img = item.querySelector("img");
+          if (!img) return;
+          lightboxImage.src = img.src;
+          lightboxImage.alt = item.dataset.caption || img.alt;
+          if (typeof lightbox.showModal === "function") {
+            lightbox.showModal();
+          } else {
+            alert((item.dataset.caption || img.alt) + "（浏览器不支持 lightbox 对话框）");
+          }
+        });
+      });
+
+      closeLightbox.addEventListener("click", () => lightbox.close());
+      lightbox.addEventListener("click", (e) => {
+        if (e.target === lightbox) lightbox.close();
+      });
+    </script>
+  </body>
+</html>
